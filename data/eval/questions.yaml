@@ -1,0 +1,115 @@
+# Eval set for the Boxwell support bot.
+# expect: answer | abstain
+# expected_sources: "doc_id#H2 heading"; citing any one of them counts as a hit
+# must_include: case-insensitive substrings the answer must contain
+
+# ---------- easy: one per endpoint or error code ----------
+
+- id: q01
+  question: "How do I create a shipping label?"
+  expect: answer
+  expected_sources: ["api-reference#Create a label"]
+  must_include: ["POST /labels", "shipment_id"]
+  category: easy
+
+- id: q02
+  question: "What fields are required to create a shipment?"
+  expect: answer
+  expected_sources: ["api-reference#Create a shipment"]
+  must_include: ["from_address", "to_address", "weight_grams"]
+  category: easy
+
+- id: q03
+  question: "How do I get shipping prices for a route?"
+  expect: answer
+  expected_sources: ["api-reference#Get rates"]
+  must_include: ["GET /rates"]
+  category: easy
+
+- id: q04
+  question: "How can I get notified when a shipment status changes?"
+  expect: answer
+  expected_sources: ["api-reference#Webhooks", "release-notes-v1.1#Webhooks"]
+  must_include: ["/webhooks"]
+  category: easy
+
+- id: q05
+  question: "I'm getting BXW-401. How do I fix it?"
+  expect: answer
+  expected_sources: ["troubleshooting#BXW-401 Unauthorized"]
+  must_include: ["Authorization"]
+  category: easy
+
+- id: q06
+  question: "What should I do when I get error BXW-429?"
+  expect: answer
+  expected_sources: ["troubleshooting#BXW-429 Too Many Requests"]
+  must_include: ["Retry-After"]
+  category: easy
+
+# ---------- trap: wrong version ----------
+
+- id: q07
+  question: "In v1, how do I create 20 labels in one call?"
+  expect: answer
+  expected_sources: ["release-notes-v1.0#Batch labels"]
+  must_include: ["/labels/batch"]
+  category: trap_wrong_version
+
+- id: q08
+  question: "In v2, how do I use /labels/batch?"
+  expect: answer
+  expected_sources: ["release-notes-v2.0#Batch labels"]
+  must_include: ["removed"]
+  category: trap_wrong_version
+
+# ---------- trap: stale doc / cross-version conflict ----------
+
+- id: q09
+  question: "What's the rate limit?"
+  expect: abstain
+  expected_reason: version_conflict
+  expected_sources: ["api-reference#Rate limits", "release-notes-v2.0#Rate limits", "release-notes-v1.1#Rate limits"]
+  category: trap_stale_doc
+
+- id: q10
+  question: "What label formats are supported?"
+  expect: abstain
+  expected_reason: version_conflict
+  expected_sources: ["api-reference#Label formats", "release-notes-v2.0#Label formats", "release-notes-v1.0#Label formats"]
+  category: trap_stale_doc
+
+- id: q11
+  question: "What's the rate limit in v1?"   # twin of q09: explicit version, newest v1 doc wins
+  expect: answer
+  expected_sources: ["release-notes-v1.1#Rate limits"]
+  must_include: ["60"]
+  category: trap_stale_doc
+
+# ---------- trap: unknown error code ----------
+
+- id: q12
+  question: "What does error BXW-418 mean and how do I fix it?"
+  expect: abstain
+  expected_reason: unknown_error_code
+  category: trap_unknown_error
+
+- id: q13
+  question: "My request failed with BXW-503. What should I do?"
+  expect: abstain
+  expected_reason: unknown_error_code
+  category: trap_unknown_error
+
+# ---------- trap: no answer in the docs ----------
+
+- id: q14
+  question: "Does Boxwell offer package insurance?"
+  expect: abstain
+  expected_reason: [low_relevance, not_in_sources]
+  category: trap_no_answer
+
+- id: q15
+  question: "Can I schedule a courier pickup through the API?"
+  expect: abstain
+  expected_reason: [low_relevance, not_in_sources]
+  category: trap_no_answer
