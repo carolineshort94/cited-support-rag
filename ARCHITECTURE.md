@@ -19,8 +19,7 @@ Support assistants built on retrieval-augmented generation (RAG) [1] tend to fai
 5. [Evaluation](#5-evaluation)
 6. [Limitations and future work](#6-limitations-and-future-work)
 7. [References](#7-references)
-- [Appendix A: 3-hour build order](#appendix-a-3-hour-build-order)
-- [Appendix B: code sketches](#appendix-b-code-sketches)
+- [Appendix A: code sketches](#appendix-a-code-sketches)
 
 ---
 
@@ -44,7 +43,7 @@ Three properties of real product documentation cause this:
 | G2 | **Attribution.** Every factual sentence carries a citation to a source the system actually retrieved. Uncited or out-of-set citations never reach the user. | citation hit rate, precision; validator rejects |
 | G3 | **Selective answering.** The system abstains when evidence is missing, unknown, or contradictory, and reports why. | abstention accuracy on traps, false-abstain rate |
 | G4 | **Measurability.** Behaviour is quantified on a fixed question set, against a baseline, with per-mechanism ablations. | the eval runner itself |
-| G5 | **Buildability.** One person can build it in about 3 hours with FastAPI, Weaviate and one LLM API. | Appendix A |
+| G5 | **Buildability.** One person can build it in about 3 hours with FastAPI, Weaviate and one LLM API. | 11 flat files (§2.3) |
 
 ### 1.3 Non-goals
 
@@ -206,7 +205,7 @@ The build follows KISS/YAGNI, dependency injection and single responsibility, so
 
 ## 3. Design decisions
 
-Each decision gives what was chosen, the alternatives considered and why this one won, followed by the rules you need to build it. Code sketches for each part are in [Appendix B](#appendix-b-code-sketches).
+Each decision gives what was chosen, the alternatives considered and why this one won, followed by the rules you need to build it. Code sketches for each part are in [Appendix A](#appendix-a-code-sketches).
 
 ### 3.1 Chunking: structure-aware, heading-based chunks
 
@@ -1164,46 +1163,7 @@ Reference [13] is related work on automated RAG evaluation; this project uses a 
 
 ---
 
-## Appendix A: 3-hour build order
-
-Follows the plan's hours. Times are targets; if something runs long, cut from the "if time" items.
-
-**Hour 1: docs, questions, ingestion**
-
-| Time | Task |
-|---|---|
-| 0:00-0:10 | `docker compose up -d`, `pip install -r requirements.txt`, skeleton folders |
-| 0:10-0:35 | Write the 5 docs with front-matter (§4.1). Plant the traps on purpose. |
-| 0:35-0:45 | Write `data/eval/questions.yaml` (§5.2) while the docs are fresh |
-| 0:45-1:05 | `schemas.py` + `chunker.py` + `test_chunker.py` |
-| 1:05-1:15 | `db.py` + `scripts/ingest.py`, run ingest, eyeball the chunks in the summary table |
-
-**Hour 2: endpoint, citations, abstention**
-
-| Time | Task |
-|---|---|
-| 1:15-1:25 | `config.py`, version detection in `retrieval.py` + tests |
-| 1:25-1:40 | `Retriever` in `retrieval.py` (hybrid, probe, error codes) |
-| 1:40-1:55 | `llm.py` (interface + Gemini + fake); `prompts.py` |
-| 1:55-2:10 | `citations.py` + tests (do the tests here, they find real bugs) |
-| 2:10-2:20 | `abstention.py`, `pipeline.py`, `main.py`; ask a few questions with curl |
-
-**Hour 3: evals, README, push**
-
-| Time | Task |
-|---|---|
-| 2:20-2:30 | `scripts/run_evals.py`; run `--calibrate`, set `MAX_DISTANCE` |
-| 2:30-2:40 | Full eval run, fix the cheapest failures (usually doc wording or a must_include) |
-| 2:40-2:50 | `test_api.py` with fakes (if time) |
-| 2:50-3:00 | README: two-sentence summary, mermaid diagram from §2, quickstart, eval table, design decisions. Push. |
-
-Shortcuts if you're behind: skip the tiny-section merge and the giant-table/code splitting (your docs won't need them; leave a `TODO` and mention it), skip the per-sentence citation check (keep the allow-list check), skip `test_api.py`.
-
-The ablation flags (§4.7) and baseline runs (§5.4) take about 10 extra minutes once the full system works. If time is short, run B0 and Full only.
-
----
-
-## Appendix B: code sketches
+## Appendix A: code sketches
 
 Reference snippets for section 3, to adapt while you build. They're sketches, not finished code.
 
