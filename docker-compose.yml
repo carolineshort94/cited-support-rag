@@ -1,0 +1,16 @@
+services:
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.33.0   # 1.31.5+ is needed for gemini-embedding-001
+    ports:
+      - "8080:8080"     # REST
+      - "50051:50051"   # gRPC (the v4 Python client needs this)
+    environment:
+      ENABLE_MODULES: text2vec-google
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      QUERY_DEFAULTS_LIMIT: 25
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+
+volumes:
+  weaviate_data:
