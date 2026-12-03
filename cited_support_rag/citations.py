@@ -2,7 +2,7 @@
 
 import re
 
-from cited_support_rag.schemas import Citation, LLMAnswer, RetrievedChunk
+from cited_support_rag.schemas import Chunk, Citation, LLMAnswer
 
 MARKER_RE = re.compile(r"\[(S\d+)\]")
 SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s+(?!\[)")   # "Text. [S1]" stays one sentence
@@ -21,7 +21,7 @@ def parse_llm_answer(raw: str) -> LLMAnswer:
     return LLMAnswer.model_validate_json(raw)
 
 
-def validate_citations(ans: LLMAnswer, allowed: dict[str, RetrievedChunk]) -> list[Citation]:
+def validate_citations(ans: LLMAnswer, allowed: dict[str, Chunk]) -> list[Citation]:
     """Return the real Citation objects, or raise CitationError."""
     if not ans.answerable:
         return []   # abstaining needs no citations
@@ -42,8 +42,7 @@ def validate_citations(ans: LLMAnswer, allowed: dict[str, RetrievedChunk]) -> li
     return [to_citation(allowed[label]) for label in labels]
 
 
-def to_citation(rc: RetrievedChunk) -> Citation:
-    c = rc.chunk
+def to_citation(c: Chunk) -> Citation:
     return Citation(doc=c.doc_id, section=c.section, version=c.api_version,
                     effective_date=c.effective_date, chunk_id=c.chunk_id)
 

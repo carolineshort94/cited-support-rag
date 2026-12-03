@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Support assistants built on retrieval-augmented generation (RAG) [1] tend to fail in three quiet ways. They mix documentation from different product versions, they cite sources that don't support the claim (or cite nothing), and they answer confidently when the documentation has no answer. This document describes **cited-support-rag**, a small RAG system over the documentation of a fictional API, built to fail *honestly* instead. Every chunk carries version and date metadata, and retrieval is filtered by the API version the question is about. The language model may only answer from numbered sources, and a deterministic validator rejects any answer whose citations are missing or point outside the retrieved set. Seven abstention gates, four of them pure code, turn weak retrieval, unknown error codes and cross-version contradictions into an explicit "I don't know" with a machine-readable reason. We evaluate on a 15-question set made up mostly of adversarial "trap" questions, and compare against a naive RAG baseline plus ablations of each mechanism.
+Support assistants built on retrieval-augmented generation (RAG) [1] tend to fail in three quiet ways. They mix documentation from different product versions, they cite sources that don't support the claim (or cite nothing), and they answer confidently when the documentation has no answer. This document describes **cited-support-rag**, a small RAG system over the documentation of a fictional API, built to fail *honestly* instead. Every chunk carries version and date metadata, and retrieval is filtered by the API version the question is about. The language model may only answer from numbered sources, and a deterministic validator rejects any answer whose citations are missing or point outside the retrieved set. Seven abstention gates, four of them pure code, turn weak retrieval, unknown error codes and cross-version contradictions into an explicit "I don't know" with a machine-readable reason. We evaluate on a 15-question set made up mostly of adversarial "trap" questions and report per-category pass rates.
 
 ---
 
@@ -42,7 +42,7 @@ Three properties of real product documentation cause this:
 | G1 | **Version correctness.** Answers come from docs for the API version the question is about (explicit, or the latest by default). | wrong-version trap questions |
 | G2 | **Attribution.** Every factual sentence carries a citation to a source the system actually retrieved. Uncited or out-of-set citations never reach the user. | citation hit rate, precision; validator rejects |
 | G3 | **Selective answering.** The system abstains when evidence is missing, unknown, or contradictory, and reports why. | abstention accuracy on traps, false-abstain rate |
-| G4 | **Measurability.** Behaviour is quantified on a fixed question set, against a baseline, with per-mechanism ablations. | the eval runner itself |
+| G4 | **Measurability.** Behaviour is quantified on a fixed question set, per trap category. | the eval runner itself |
 | G5 | **Buildability.** One person can build it in about 3 hours with FastAPI, Weaviate and one LLM API. | 11 flat files (§2.3) |
 
 ### 1.3 Non-goals
@@ -192,14 +192,12 @@ The build follows KISS/YAGNI, dependency injection and single responsibility, so
 | Area | Design below | As built | Why |
 |---|---|---|---|
 | Chunking (§3.1) | Blocks, packing, overlap, tiny-section merge | One H2 section = one chunk | Every Boxwell section is under ~100 tokens |
-| `Chunk` (§4.2) | `section_path`, `part`, `token_estimate` | Dropped; the BM25 heading boost uses `section^2` | Nothing splits a section |
-| Ablations (§4.7, §5.4) | `enable_*` flags, `--system b0\|a1\|a2` | Not built; evals run the full system | Each flag is another branch in the pipeline; future work |
+| `Chunk` (§4.2) | `section_path`, `part`, `token_estimate`, `chunk_index`, `doc_type`, `release`; `RetrievedChunk` wrapper with scores; `ResolvedVersion.source` | Dropped; the BM25 heading boost uses `section^2`; retrieval returns plain `Chunk`s; `ResolvedVersion` has just `versions` and `explicit` | Nothing reads them |
 | Provider switch, debug output | `RAG_LLM_PROVIDER`, `debug` field | Not built; `FakeLLM` lives in `tests/fakes.py` | One provider and no caller for debug output |
 | Wiring (§4.5, §4.7) | `@lru_cache get_settings()` | `Settings`, the Weaviate client, `WeaviateRetriever` and `GeminiLLM` are built once in `lifespan` and handed out via `app.state` | No module-level shared instance; collaborators are passed in |
 | LLM interface (§4.4) | `generate() -> LLMResult` | `generate() -> str` | The pipeline only uses the text |
 | Gate 3 sources (§3.6) | Only the overlapping topic groups go to the LLM | The whole unfiltered top-k goes to the LLM, with a `<conflict_check>` note | Keeps the chunk that answers the question even when an unrelated topic overlaps |
 | Empty index (§4.6) | `/ask` returns 503 `index_empty` | `/ask` abstains with `low_relevance`; `/health` returns 503 `index_empty` | One place checks the index |
-| Request logging (§4.5) | One structured line per request | Not built | Future work |
 
 ---
 
@@ -234,7 +232,7 @@ Rules:
 | | |
 |---|---|
 | **Decision** | Google's `gemini-embedding-001` through the Gemini API free tier, called by Weaviate's `text2vec-google` module. |
-| **Alternatives** | **Local sentence-transformer** (`multi-qa-MiniLM-L6-cos-v1` [3] via `text2vec-transformers`): free, offline and deterministic, but a ~1 GB extra container and a smaller model. Kept as an optional comparison in §5.4. **OpenAI embeddings** (`text2vec-openai`): strong, but paid. **Bring-your-own vectors** computed in Python: more control, but more code and no gain at this scale. |
+| **Alternatives** | **Local sentence-transformer** (`multi-qa-MiniLM-L6-cos-v1` [3] via `text2vec-transformers`): free, offline and deterministic, but a ~1 GB extra container and a smaller model. **OpenAI embeddings** (`text2vec-openai`): strong, but paid. **Bring-your-own vectors** computed in Python: more control, but more code and no gain at this scale. |
 | **Why** | A strong hosted model at no cost, with no extra container to run. It also keeps embedding separate from generation, so the LLM can be swapped without re-embedding. At ~50 chunks plus the eval questions, usage stays well inside the free limits. |
 
 Things to know about the free tier:
@@ -819,7 +817,7 @@ def answer_question(req: AskRequest, store: Retriever, llm: LLMClient, s: Settin
     return abstain("citation_check_failed", rv)
 ```
 
-`abstain(reason, rv, **fmt)` (in `abstention.py`) builds an `AskResponse` with `abstained=True`, empty citations and the templated message from §3.5. `Retriever` (in `retrieval.py`) is a small class wrapping the Weaviate collection with `unknown_error_codes`, `probe_distance` and `hybrid`. Tests replace it with an in-memory fake (§5.7), which is why `answer_question` takes it as a parameter.
+`abstain(reason, rv, **fmt)` (in `abstention.py`) builds an `AskResponse` with `abstained=True`, empty citations and the templated message from §3.5. `Retriever` (in `retrieval.py`) is a small class wrapping the Weaviate collection with `unknown_error_codes`, `probe_distance` and `hybrid`. Tests replace it with an in-memory fake (§5.6), which is why `answer_question` takes it as a parameter.
 
 `main.py`:
 
@@ -870,8 +868,6 @@ async def retrieval_error(_, exc):
 async def llm_error(_, exc):
     return JSONResponse(status_code=502, content={"error": "llm_unavailable", "detail": str(exc)})
 ```
-
-Logging: one structured log line per request with `question_hash`, `resolved_version`, `top_distance`, `abstain_reason`, `cited_chunk_ids`, `llm_latency_ms`, `input_tokens`, `output_tokens`. Don't log full questions by default (good habit even with synthetic data).
 
 ### 4.7 Configuration
 
@@ -930,15 +926,6 @@ RAG_MAX_DISTANCE=0.55
 RAG_LATEST_VERSION=v2
 ```
 
-Three extra flags exist only to run the ablations in §5.4. They default to on and are never turned off in normal use:
-
-```python
-    # Ablation switches (evals only)
-    enable_version_filter: bool = True
-    enable_gates: bool = True             # gates 1-3 (error code, relevance, conflict)
-    enable_citation_check: bool = True    # §3.7 validator; off = return the raw LLM answer
-```
-
 ---
 
 ## 5. Evaluation
@@ -947,8 +934,7 @@ Three extra flags exist only to run the ablations in §5.4. They default to on a
 
 - **RQ1.** Does the full system answer answerable questions correctly, with correct citations? (G1, G2)
 - **RQ2.** Does it abstain on each class of trap, with the right reason? (G3)
-- **RQ3.** How much does each mechanism (version filter, pre-LLM gates, citation validator) contribute, compared with a naive RAG baseline? (G4)
-- **RQ4.** What does abstention cost: how often does it refuse a question it could have answered?
+- **RQ3.** What does abstention cost: how often does it refuse a question it could have answered?
 
 ### 5.2 Dataset
 
@@ -1008,29 +994,13 @@ A note on q09: with the rule "within a version, newest wins", the stale-doc trap
 | `content_ok` | every `must_include` substring appears in the answer | expect=answer |
 | **`pass`** | `behavior_ok` and (for answers) `citation_hit` and `content_ok` | all |
 
-Aggregates reported: overall pass rate; **answer accuracy** (pass rate on `expect: answer`); **abstention recall** (traps correctly abstained / all traps); **false-abstain rate** (answerable questions wrongly abstained / all answerable, for RQ4); mean citation precision; and per-category pass rates.
+Aggregates reported: overall pass rate; **answer accuracy** (pass rate on `expect: answer`); **abstention recall** (traps correctly abstained / all traps); **false-abstain rate** (answerable questions wrongly abstained / all answerable, for RQ3); mean citation precision; and per-category pass rates.
 
-### 5.4 Baselines and ablations
-
-| System | Version filter | Gates 1-3 | Citation validator | Purpose |
-|---|---|---|---|---|
-| **B0: naive RAG** | off | off | off | What most tutorials build: vector top-5 → prompt → answer. |
-| **A1: + version filter** | on | off | off | Isolates the effect on wrong-version and stale-doc traps. |
-| **A2: + gates** | on | on | off | Isolates the effect on unknown-code and no-answer traps. |
-| **Full system** | on | on | on | The design in this document. |
-
-All four run the same prompt, model, `top_k` and question set, switched with the flags in §4.7 (`python -m scripts.run_evals --system b0|a1|a2|full`). B0 also uses `alpha = 1.0` (pure vector), to match a typical naive setup.
-
-Optional extra run: the full system with the local `multi-qa-MiniLM-L6-cos-v1` embeddings (§3.2) instead of Gemini, re-calibrated, to show how much the embedding model matters. Skip it if time is short.
-
-Expected pattern, which is the point of the experiment: B0 does well on easy questions and badly on traps; each mechanism fixes a specific trap category; the full system trades a small false-abstain rate for large gains in abstention recall. If an ablation *doesn't* move its target category, that's a finding worth reporting too.
-
-### 5.5 Procedure
+### 5.4 Procedure
 
 ```
 python -m scripts.run_evals                 # full run through answer_question() (no HTTP needed)
 python -m scripts.run_evals --calibrate     # probe distances only, no LLM (§3.5)
-python -m scripts.run_evals --only trap     # filter by category prefix
 python -m scripts.run_evals --delay 4       # seconds between questions (free-tier pacing, default 4)
 ```
 
@@ -1047,26 +1017,23 @@ Overall: 13/15 (87%)   Answers: 6/7   Abstentions: 7/8   Citation precision: 0.9
 By category: easy 6/7 · wrong_version 2/2 · unknown_error 2/2 · stale_doc 1/2 · no_answer 2/2
 ```
 
-Also write the same rows to `data/eval/results.json` (with timestamp, model, alpha, max_distance) so you can paste a table into the README and compare runs. Exit with code 1 if overall < a `--min-score` flag, so it could run in CI later.
+Also write the same rows to `data/eval/results.json` (with timestamp, model, alpha, max_distance) so you can paste a table into the README and compare runs.
 
 The README should show the real score **including failures**. "13/15, here's why the two misses happen" is more convincing than a suspicious 15/15.
 
 **Threshold calibration protocol.** `MAX_DISTANCE` is set with `--calibrate` (§3.5) *before* the scored run, and its value is recorded in `results.json`. Because calibration and scoring use the same small question set, the reported numbers are optimistic. A held-out split is listed in §6.
 
-### 5.6 Results
+### 5.5 Results
 
 To be filled in after the build. Report the real numbers, including failures, with a one-line explanation for each miss.
 
-| System | Overall | Answer acc. | Abstention recall | False-abstain | Cit. precision |
-|---|---|---|---|---|---|
-| B0: naive RAG | – | – | – | – | – |
-| A1: + version filter | – | – | – | – | – |
-| A2: + gates | – | – | – | – | – |
-| **Full system** | – | – | – | – | – |
+| Overall | Answer acc. | Abstention recall | False-abstain | Cit. precision |
+|---|---|---|---|---|
+| – | – | – | – | – |
 
 Settings for the run: model `…`, `alpha` `…`, `top_k` `…`, `MAX_DISTANCE` `…`, date `…`.
 
-### 5.7 Software tests
+### 5.6 Software tests
 
 Correctness of the deterministic components is checked separately from the behavioural eval, with unit tests that need no Docker and no API key.
 
@@ -1120,7 +1087,7 @@ Chunker test cases, in detail:
 
 - **Citation existence is not entailment.** The validator proves each citation points at a retrieved source, not that the source supports the sentence. A model can still cite S1 for a claim S1 doesn't make. This is the biggest gap between this design and the attribution literature [8][11].
 - **Small, self-authored eval set.** 12-15 questions written by the same person who wrote the docs and tuned the threshold. Results show the mechanisms work as designed; they don't estimate real-world accuracy. Confidence intervals at this size would be very wide.
-- **Calibration on the test set.** `MAX_DISTANCE` is tuned on the questions it's scored on (§5.5).
+- **Calibration on the test set.** `MAX_DISTANCE` is tuned on the questions it's scored on (§5.4).
 - **Version detection is a regex.** It catches "v1", "version 2" and "API v1.1", but not "the old API" or "before the March release".
 - **Topic keys depend on authoring discipline.** Conflict candidates rely on the same H2 heading being used across docs. Inconsistent headings silently disable conflict detection for that topic.
 - **The conflict judgment is the model's.** Candidates are deterministic, but whether two sources "actually disagree" is an LLM decision and can be wrong in both directions.
@@ -1136,10 +1103,12 @@ Chunker test cases, in detail:
 3. **Reranker** (cross-encoder) between hybrid search and the LLM, then tune `top_k` down.
 4. **Bigger eval set** with a train/test split, so threshold calibration isn't done on the same questions that are scored.
 5. **Streaming responses** for perceived latency, with citations validated before the stream is released.
-6. **CI**: run `pytest` and `run_evals --min-score 0.8` on every PR.
+6. **CI**: run `pytest` on every PR.
 7. **Incremental ingest** keyed on chunk ID + content hash, instead of full rebuilds.
 8. **Attribution scoring in evals**, using an NLI model or LLM judge to estimate how often cited sources truly support their sentences [8][11].
 9. **Fuzzier version resolution** (dates, release names) with an LLM fallback when the regex finds nothing.
+10. **Baselines and ablations:** switch off the version filter, the pre-LLM gates and the citation check one at a time and compare against a naive RAG baseline, to measure what each mechanism contributes.
+11. **Request logging:** one structured line per request (question hash, version, top distance, abstain reason, cited chunk ids, latency).
 
 ---
 

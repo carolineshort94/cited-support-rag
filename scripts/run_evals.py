@@ -2,7 +2,6 @@
 
     python -m scripts.run_evals                # full run
     python -m scripts.run_evals --calibrate    # probe distances only, no LLM: pick MAX_DISTANCE
-    python -m scripts.run_evals --only trap    # filter by category prefix
 """
 
 import argparse
@@ -69,13 +68,11 @@ def mark(v: bool | None) -> str:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--calibrate", action="store_true")
-    p.add_argument("--only", default="")
     p.add_argument("--delay", type=float, default=4.0, help="seconds between questions (free tier)")
-    p.add_argument("--min-score", type=float, default=0.0)
     args = p.parse_args()
 
     s = Settings()
-    questions = [q for q in yaml.safe_load(QUESTIONS.read_text()) if q["category"].startswith(args.only)]
+    questions = yaml.safe_load(QUESTIONS.read_text())
 
     with connect(s) as client:
         retriever = WeaviateRetriever(client.collections.get(s.collection), s.top_k, s.hybrid_alpha)
@@ -101,8 +98,6 @@ def main() -> None:
         "timestamp": datetime.now(timezone.utc).isoformat(), "model": s.llm_model,
         "alpha": s.hybrid_alpha, "top_k": s.top_k, "max_distance": s.max_distance, "rows": rows,
     }, indent=2))
-    if sum(r["pass"] for r in rows) / len(rows) < args.min_score:
-        raise SystemExit(1)
 
 
 if __name__ == "__main__":

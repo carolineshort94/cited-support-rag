@@ -38,13 +38,10 @@ class Chunk(BaseModel):
     chunk_id: str
     doc_id: str
     doc_title: str
-    doc_type: DocType
     api_version: ApiVersion
-    release: str | None = None
     effective_date: date
     section: str
     topic: str                    # slug of the H2, e.g. "rate-limits" (conflict grouping)
-    chunk_index: int
     text: str                     # contextual header + body (what gets embedded)
     body: str                     # body only (what the LLM sees)
     error_codes: list[str] = []
@@ -78,12 +75,6 @@ class Citation(BaseModel):
     version: ApiVersion
     effective_date: date
     chunk_id: str
-
-
-class RetrievedChunk(BaseModel):
-    """A chunk plus the hybrid score retrieval gave it."""
-    chunk: Chunk
-    score: float | None = None
 
 
 class AskResponse(BaseModel):

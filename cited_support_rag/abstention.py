@@ -1,6 +1,6 @@
 """Fixed "I don't know" responses, and cross-version conflict candidates."""
 
-from cited_support_rag.schemas import AbstainReason, AskResponse, RetrievedChunk
+from cited_support_rag.schemas import AbstainReason, AskResponse, Chunk
 
 # templates, not LLM output, so refusals are predictable
 ABSTAIN_MESSAGES = {
@@ -27,10 +27,10 @@ def abstain(reason: AbstainReason, version_used: str, **fmt: str) -> AskResponse
     )
 
 
-def find_conflict_candidates(chunks: list[RetrievedChunk]) -> list[str]:
+def find_conflict_candidates(chunks: list[Chunk]) -> list[str]:
     """Topics documented by two or more API versions ("all" doesn't count).
     Only candidates: the LLM decides whether they actually disagree."""
     versions_by_topic: dict[str, set[str]] = {}
-    for rc in chunks:
-        versions_by_topic.setdefault(rc.chunk.topic, set()).add(rc.chunk.api_version)
+    for c in chunks:
+        versions_by_topic.setdefault(c.topic, set()).add(c.api_version)
     return sorted(t for t, vs in versions_by_topic.items() if len(vs - {"all"}) >= 2)

@@ -3,22 +3,21 @@
 from datetime import date
 
 from cited_support_rag.retrieval import error_codes_in
-from cited_support_rag.schemas import Chunk, DocType, RetrievedChunk
+from cited_support_rag.schemas import Chunk
 
 
 def make_chunk(section: str, version: str = "v2", doc_id: str = "api-reference",
-               body: str = "Some text.", error_codes: list[str] | None = None) -> RetrievedChunk:
-    chunk = Chunk(
+               body: str = "Some text.", error_codes: list[str] | None = None) -> Chunk:
+    return Chunk(
         chunk_id=f"{doc_id}:{section}", doc_id=doc_id, doc_title=doc_id,
-        doc_type=DocType.api_reference, api_version=version, effective_date=date(2026, 3, 1),
-        section=section, topic=section.lower().replace(" ", "-"), chunk_index=0,
+        api_version=version, effective_date=date(2026, 3, 1),
+        section=section, topic=section.lower().replace(" ", "-"),
         text=body, body=body, error_codes=error_codes or [],
     )
-    return RetrievedChunk(chunk=chunk, score=1.0)
 
 
 class FakeRetriever:
-    def __init__(self, chunks: list[RetrievedChunk], known_codes: set[str] = frozenset(),
+    def __init__(self, chunks: list[Chunk], known_codes: set[str] = frozenset(),
                  distance: float | None = 0.2):
         self.chunks = chunks
         self.known_codes = known_codes
@@ -30,13 +29,10 @@ class FakeRetriever:
     def probe_distance(self, question: str, versions: tuple[str, ...]) -> float | None:
         return self.distance
 
-    def hybrid(self, question: str, versions: tuple[str, ...] | None) -> list[RetrievedChunk]:
+    def hybrid(self, question: str, versions: tuple[str, ...] | None) -> list[Chunk]:
         if versions is None:
             return self.chunks
-        return [rc for rc in self.chunks if rc.chunk.api_version in (*versions, "all")]
-
-    def count(self) -> int:
-        return len(self.chunks)
+        return [c for c in self.chunks if c.api_version in (*versions, "all")]
 
 
 class FakeLLM:

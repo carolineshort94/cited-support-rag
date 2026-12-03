@@ -1,7 +1,7 @@
 """The system prompt and the user message with numbered sources."""
 
 from cited_support_rag.retrieval import ResolvedVersion
-from cited_support_rag.schemas import RetrievedChunk
+from cited_support_rag.schemas import Chunk
 
 SYSTEM_PROMPT = """\
 You are the support assistant for the Boxwell shipping API.
@@ -21,9 +21,9 @@ Respond with ONLY a JSON object, no markdown fences, in this exact shape:
 {"answerable": true|false, "conflict": true|false, "answer": "...", "cited_sources": ["S1", ...]}"""
 
 
-def label_sources(chunks: list[RetrievedChunk]) -> dict[str, RetrievedChunk]:
+def label_sources(chunks: list[Chunk]) -> dict[str, Chunk]:
     """S1..Sn in retrieval order. This map is the citation allow-list."""
-    return {f"S{i}": rc for i, rc in enumerate(chunks, start=1)}
+    return {f"S{i}": c for i, c in enumerate(chunks, start=1)}
 
 
 def version_note(rv: ResolvedVersion) -> str:
@@ -32,13 +32,13 @@ def version_note(rv: ResolvedVersion) -> str:
     return f"The user did not specify a version; the latest is {rv.versions[0]}."
 
 
-def build_user_message(question: str, labeled: dict[str, RetrievedChunk],
+def build_user_message(question: str, labeled: dict[str, Chunk],
                        note: str, conflict_topics: list[str]) -> str:
     sources = "\n".join(
-        f'<source id="{label}" doc="{rc.chunk.doc_id}" section="{rc.chunk.section}" '
-        f'version="{rc.chunk.api_version}" effective_date="{rc.chunk.effective_date}">\n'
-        f"{rc.chunk.body}\n</source>"
-        for label, rc in labeled.items()
+        f'<source id="{label}" doc="{c.doc_id}" section="{c.section}" '
+        f'version="{c.api_version}" effective_date="{c.effective_date}">\n'
+        f"{c.body}\n</source>"
+        for label, c in labeled.items()
     )
     conflict = (
         f"\n<conflict_check>Sources for different API versions were found on: "

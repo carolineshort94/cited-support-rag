@@ -9,7 +9,7 @@ from weaviate.collections import Collection
 from weaviate.exceptions import WeaviateBaseError
 
 from cited_support_rag.chunker import ERROR_CODE_RE
-from cited_support_rag.schemas import Chunk, RetrievedChunk
+from cited_support_rag.schemas import Chunk
 
 # needs "v", "version" or "api" before the digit, so "BXW-401" and "HTTP 2" don't count
 VERSION_RE = re.compile(r"\b(?:v|version\s*|api\s*v?)([12])(?:\.\d)?\b", re.IGNORECASE)
@@ -22,21 +22,17 @@ class RetrievalError(Exception):
 @dataclass(frozen=True)
 class ResolvedVersion:
     versions: tuple[str, ...]   # ("v2",), or ("v1", "v2") when the question names both
-    source: str                 # "request" | "question" | "default"
-
-    @property
-    def explicit(self) -> bool:
-        return self.source != "default"
+    explicit: bool              # False only when we defaulted to the latest
 
 
 def resolve_version(question: str, requested: str | None, latest: str) -> ResolvedVersion:
     """Request field, then a version named in the question, then the latest."""
     if requested:
-        return ResolvedVersion((requested,), "request")
+        return ResolvedVersion((requested,), True)
     found = sorted({f"v{m.group(1)}" for m in VERSION_RE.finditer(question)})
     if found:
-        return ResolvedVersion(tuple(found), "question")
-    return ResolvedVersion((latest,), "default")
+        return ResolvedVersion(tuple(found), True)
+    return ResolvedVersion((latest,), False)
 
 
 def error_codes_in(question: str) -> list[str]:
@@ -87,7 +83,7 @@ class WeaviateRetriever:
             raise RetrievalError(str(e)) from e
         return res.objects[0].metadata.distance if res.objects else None
 
-    def hybrid(self, question: str, versions: tuple[str, ...] | None) -> list[RetrievedChunk]:
+    def hybrid(self, question: str, versions: tuple[str, ...] | None) -> list[Chunk]:
         """BM25 + vector, top_k results. versions=None searches every version."""
         try:
             res = self.collection.query.hybrid(
@@ -97,12 +93,10 @@ class WeaviateRetriever:
                 query_properties=["text", "section^2"],   # boost heading matches
                 filters=version_filter(versions) if versions else None,
                 limit=self.top_k,
-                return_metadata=MetadataQuery(score=True),
             )
         except WeaviateBaseError as e:
             raise RetrievalError(str(e)) from e
-        return [RetrievedChunk(chunk=to_chunk(o.properties), score=o.metadata.score)
-                for o in res.objects]
+        return [to_chunk(o.properties) for o in res.objects]
 
     def count(self) -> int:
         try:

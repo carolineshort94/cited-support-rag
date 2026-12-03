@@ -5,7 +5,7 @@ from cited_support_rag.retrieval import error_codes_in, resolve_version
 
 def test_request_field_beats_question():
     rv = resolve_version("In v1, how do I batch labels?", "v2", "v2")
-    assert rv.versions == ("v2",) and rv.source == "request" and rv.explicit
+    assert rv.versions == ("v2",) and rv.explicit
 
 
 @pytest.mark.parametrize("question, expected", [

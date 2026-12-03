@@ -10,15 +10,14 @@ from cited_support_rag.config import Settings
 from cited_support_rag.llm import LLMClient, LLMRefusal
 from cited_support_rag.prompts import SYSTEM_PROMPT, build_user_message, label_sources, version_note
 from cited_support_rag.retrieval import ResolvedVersion, resolve_version
-from cited_support_rag.schemas import (AbstainReason, AskRequest, AskResponse, Citation,
-                                       LLMAnswer, RetrievedChunk)
+from cited_support_rag.schemas import AbstainReason, AskRequest, AskResponse, Chunk, Citation, LLMAnswer
 
 
 class Retriever(Protocol):
     """Only what the pipeline needs, so tests can pass a small fake."""
     def unknown_error_codes(self, question: str) -> list[str]: ...
     def probe_distance(self, question: str, versions: tuple[str, ...]) -> float | None: ...
-    def hybrid(self, question: str, versions: tuple[str, ...] | None) -> list[RetrievedChunk]: ...
+    def hybrid(self, question: str, versions: tuple[str, ...] | None) -> list[Chunk]: ...
 
 
 def answer_question(req: AskRequest, retriever: Retriever, llm: LLMClient, s: Settings) -> AskResponse:
@@ -65,7 +64,7 @@ def answer_question(req: AskRequest, retriever: Retriever, llm: LLMClient, s: Se
 
 
 def gather_sources(question: str, rv: ResolvedVersion,
-                   retriever: Retriever) -> tuple[list[RetrievedChunk], list[str]]:
+                   retriever: Retriever) -> tuple[list[Chunk], list[str]]:
     """Version-filtered hybrid search. When the version was only defaulted, search all
     versions first: if they overlap on a topic, keep those sources so a conflict can be seen."""
     if rv.explicit:
@@ -77,7 +76,7 @@ def gather_sources(question: str, rv: ResolvedVersion,
     return retriever.hybrid(question, rv.versions), []
 
 
-def generate_checked_answer(llm: LLMClient, user: str, labeled: dict[str, RetrievedChunk]
+def generate_checked_answer(llm: LLMClient, user: str, labeled: dict[str, Chunk]
                             ) -> tuple[LLMAnswer, list[Citation]] | None:
     """Call the LLM, validate, retry once with the error. None if both attempts fail."""
     for _ in range(2):

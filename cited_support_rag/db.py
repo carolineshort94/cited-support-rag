@@ -38,11 +38,9 @@ def create_collection(client: weaviate.WeaviateClient, name: str) -> Collection:
             Property(name="body", data_type=DataType.TEXT),
             Property(name="doc_title", data_type=DataType.TEXT),
             Property(name="section", data_type=DataType.TEXT),
-            _keyword("chunk_id"), _keyword("doc_id"), _keyword("doc_type"),
-            _keyword("api_version"), _keyword("release"), _keyword("topic"),
+            _keyword("chunk_id"), _keyword("doc_id"), _keyword("api_version"), _keyword("topic"),
             _keyword("error_codes", DataType.TEXT_ARRAY),
             Property(name="effective_date", data_type=DataType.DATE),
-            Property(name="chunk_index", data_type=DataType.INT),
         ],
     )
 
