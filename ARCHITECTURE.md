@@ -6,14 +6,14 @@
 
 ## Abstract
 
-Support assistants built on retrieval-augmented generation (RAG) [1] tend to fail in three quiet ways. They mix documentation from different product versions, they cite sources that don't support the claim (or cite nothing), and they answer confidently when the documentation has no answer. This document describes **cited-support-rag**, a small RAG system over the documentation of a fictional API, built to fail *honestly* instead. Every chunk carries version and date metadata, and retrieval is filtered by the API version the question is about. The language model may only answer from numbered sources, and a deterministic validator rejects any answer whose citations are missing or point outside the retrieved set. Seven abstention gates, four of them pure code, turn weak retrieval, unknown error codes and cross-version contradictions into an explicit "I don't know" with a machine-readable reason. We evaluate on a 12-15 question set made up mostly of adversarial "trap" questions, and compare against a naive RAG baseline plus ablations of each mechanism.
+Support assistants built on retrieval-augmented generation (RAG) [1] tend to fail in three quiet ways. They mix documentation from different product versions, they cite sources that don't support the claim (or cite nothing), and they answer confidently when the documentation has no answer. This document describes **cited-support-rag**, a small RAG system over the documentation of a fictional API, built to fail *honestly* instead. Every chunk carries version and date metadata, and retrieval is filtered by the API version the question is about. The language model may only answer from numbered sources, and a deterministic validator rejects any answer whose citations are missing or point outside the retrieved set. Seven abstention gates, four of them pure code, turn weak retrieval, unknown error codes and cross-version contradictions into an explicit "I don't know" with a machine-readable reason. We evaluate on a 15-question set made up mostly of adversarial "trap" questions, and compare against a naive RAG baseline plus ablations of each mechanism.
 
 ---
 
 ## Contents
 
 1. [Problem and goals](#1-problem-and-goals)
-2. [System overview](#2-system-overview)
+2. [System overview](#2-system-overview) (incl. [2.4 As built](#24-as-built-where-the-code-differs-from-this-design))
 3. [Design decisions](#3-design-decisions)
 4. [Interfaces and data model](#4-interfaces-and-data-model)
 5. [Evaluation](#5-evaluation)
@@ -28,7 +28,7 @@ Support assistants built on retrieval-augmented generation (RAG) [1] tend to fai
 
 ### 1.1 Problem
 
-A user asks a support bot "What's the rate limit?". The docs contain a v1.0 release note saying 100 requests/minute, a v1.1 note lowering it to 60, and a v2 reference saying 60. A naive RAG pipeline retrieves whatever is most similar, and may well answer "100" with a citation that looks authoritative. The failure isn't in retrieval quality or model capability. It's that the system has **no notion of which document is true for this user**, and **no way to say it isn't sure**.
+A user asks a support bot "What's the rate limit?". The docs contain a v1.0 release note saying 100 requests/minute, a v1.1 note lowering it to 60, and a v2 reference saying 120. A naive RAG pipeline retrieves whatever is most similar, and may well answer "100" with a citation that looks authoritative. The failure isn't in retrieval quality or model capability. It's that the system has **no notion of which document is true for this user**, and **no way to say it isn't sure**.
 
 Three properties of real product documentation cause this:
 
@@ -59,12 +59,14 @@ Stating these keeps the scope honest:
 
 ### 1.4 Test domain: a fictional API
 
-Invent your own name. This doc uses **Parcelly**, a shipping-label API, as the running example so every rule below has something concrete to point at.
+The fictional API is **Boxwell**, a shipping-label API (base URL `https://api.boxwell.dev/v2`). A fictional API means the model has never seen the docs in training, so a correct answer must come from retrieval.
 
 - Endpoints (v2): `POST /shipments`, `GET /shipments/{id}`, `POST /labels`, `GET /labels/{id}`, `POST /webhooks`, `GET /rates`
 - v1 had `POST /labels/batch`; **v2 removed it** (feeds the *wrong version* trap)
-- Rate limit: v1.0 release notes say **100 req/min**; v1.1 lowered it to **60 req/min**; the current reference says 60 (feeds the *stale doc* trap)
-- Error codes: `PCL-401`, `PCL-404`, `PCL-409`, `PCL-422`, `PCL-429`. `PCL-418` exists nowhere (feeds the *unknown error code* trap)
+- Rate limit: v1.0 release notes say **100 req/min**; v1.1 lowered it to **60 req/min**; v2 raised it to **120 req/min** (feeds the *stale doc* trap). v2 must differ from v1's current value, or the no-version question has no real conflict to detect.
+- Label formats: v1 is `pdf` only; v2 adds `zpl` (a second *stale doc* trap)
+- Coverage: the reference says Boxwell ships within the US and Canada only, so a question about other countries is answerable ("no"), not a trap
+- Error codes: `BXW-401`, `BXW-404`, `BXW-409`, `BXW-422`, `BXW-429`. `BXW-418` and `BXW-503` exist nowhere (feed the *unknown error code* trap)
 
 The doc set is five markdown files: an API reference, release notes for v1.0, v1.1 and v2.0, and a troubleshooting runbook with one fix per error code. Front-matter and authoring rules are specified in §4.1.
 
@@ -154,7 +156,8 @@ cited-support-rag/
     ├── test_versioning.py
     ├── test_citations.py
     ├── test_conflicts.py
-    └── test_api.py          ← /ask with fake retriever + fake LLM
+    ├── test_api.py          ← /ask with fake retriever + fake LLM
+    └── fakes.py             ← FakeRetriever, FakeLLM
 ```
 
 The package is deliberately flat: one file per concern. Split a file only when it grows past a few hundred lines. `scripts/` holds entry points, `data/` holds inputs, and `tests/` sits beside the package.
@@ -175,13 +178,29 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 pydantic>=2.7
 pydantic-settings>=2.3
-weaviate-client>=4.9
+weaviate-client>=4.16
 python-frontmatter>=1.1
 pyyaml>=6.0
-google-genai         # Gemini SDK (generation)
+google-genai>=1.0    # Gemini SDK (generation)
 pytest>=8.0
 httpx>=0.27          # FastAPI TestClient
 ```
+
+### 2.4 As built: where the code differs from this design
+
+The build follows KISS/YAGNI, dependency injection and single responsibility, so a few parts of this design were simplified. Everything else in this document matches the code.
+
+| Area | Design below | As built | Why |
+|---|---|---|---|
+| Chunking (§3.1) | Blocks, packing, overlap, tiny-section merge | One H2 section = one chunk | Every Boxwell section is under ~100 tokens |
+| `Chunk` (§4.2) | `section_path`, `part`, `token_estimate` | Dropped; the BM25 heading boost uses `section^2` | Nothing splits a section |
+| Ablations (§4.7, §5.4) | `enable_*` flags, `--system b0\|a1\|a2` | Not built; evals run the full system | Each flag is another branch in the pipeline; future work |
+| Provider switch, debug output | `RAG_LLM_PROVIDER`, `debug` field | Not built; `FakeLLM` lives in `tests/fakes.py` | One provider and no caller for debug output |
+| Wiring (§4.5, §4.7) | `@lru_cache get_settings()` | `Settings`, the Weaviate client, `WeaviateRetriever` and `GeminiLLM` are built once in `lifespan` and handed out via `app.state` | No module-level shared instance; collaborators are passed in |
+| LLM interface (§4.4) | `generate() -> LLMResult` | `generate() -> str` | The pipeline only uses the text |
+| Gate 3 sources (§3.6) | Only the overlapping topic groups go to the LLM | The whole unfiltered top-k goes to the LLM, with a `<conflict_check>` note | Keeps the chunk that answers the question even when an unrelated topic overlaps |
+| Empty index (§4.6) | `/ask` returns 503 `index_empty` | `/ask` abstains with `low_relevance`; `/health` returns 503 `index_empty` | One place checks the index |
+| Request logging (§4.5) | One structured line per request | Not built | Future work |
 
 ---
 
@@ -205,11 +224,11 @@ Rules:
 4. **Size:** target ~250 tokens, max 350. Estimate tokens as `len(text) / 4`, with no tokenizer dependency.
 5. **Oversized section:** pack blocks greedily up to the max, and repeat the last short paragraph (60 tokens or less, never code or a table) at the start of the next part. Keep a lead-in line ending in `:` together with the code or table that follows it.
 6. **Tiny section** (under 40 tokens): merge it into the next section, but only within the same H2. Never mix topics.
-7. **Metadata:** copy every front-matter field onto each chunk, plus `section`, `section_path` (`doc title > H2 > H3`), `topic` (slug of the H2) and `error_codes` (regex `PCL-\d{3}`).
+7. **Metadata:** copy every front-matter field onto each chunk, plus `section`, `section_path` (`doc title > H2 > H3`), `topic` (slug of the H2) and `error_codes` (regex `BXW-\d{3}`).
 8. **Contextual header:** the embedded text is `doc title | section path | version | date` followed by the body. The LLM sees the body only.
 9. **Deterministic ID:** `doc_id` plus a short hash of `doc_id|section_path|part`. The Weaviate UUID is derived from it, so re-ingesting overwrites instead of duplicating.
 
-You'll rarely hit rules 5 and 6 with short synthetic docs. They're there so the algorithm is correct, and they're the first thing to skip if you run short on time.
+**As built:** every section in the Boxwell docs is under ~100 tokens, so the chunker is simply one H2 section = one chunk (rules 2, 3, 7, 8, 9). Rules 1, 4, 5 and 6 (block parsing, packing, overlap, tiny-section merge) are optional and not implemented; add them when docs contain long sections, code or tables. Rule 6 would actually hurt here, since most sections are under 40 tokens.
 
 ### 3.2 Embeddings: Gemini API free tier, decoupled from the LLM
 
@@ -231,7 +250,7 @@ Things to know about the free tier:
 | | |
 |---|---|
 | **Decision** | Weaviate hybrid search, BM25 [2] fused with dense vectors, at `alpha = 0.5` with relative-score fusion, top 5, with a heading boost. |
-| **Alternatives** | **Dense only** [4]: good at paraphrase, but weak on exact tokens like `PCL-429` or `/labels/batch`. **BM25 only**: exact but brittle to paraphrase ("why am I throttled" vs "rate limits"). **Reciprocal rank fusion** [9]: robust, but discards score magnitudes. **Dense + cross-encoder reranker**: better precision, but one more model and more latency; left for future work (§6). |
+| **Alternatives** | **Dense only** [4]: good at paraphrase, but weak on exact tokens like `BXW-429` or `/labels/batch`. **BM25 only**: exact but brittle to paraphrase ("why am I throttled" vs "rate limits"). **Reciprocal rank fusion** [9]: robust, but discards score magnitudes. **Dense + cross-encoder reranker**: better precision, but one more model and more latency; left for future work (§6). |
 | **Why** | Support questions mix exact identifiers with natural-language paraphrase, so neither retriever alone is enough. Top-5 keeps the context small (~1.3k tokens), which also limits the model's chance to latch onto an irrelevant passage [10]. |
 
 | Parameter | Value | Note |
@@ -244,7 +263,7 @@ Things to know about the free tier:
 
 Two more lookups:
 
-- **Error codes:** for each `PCL-xxx` in the question, an exact-match filter on `error_codes`. It is **not** version-filtered: a code that exists only in v1 is a version question, not an unknown code.
+- **Error codes:** for each `BXW-xxx` in the question, an exact-match filter on `error_codes`. It is **not** version-filtered: a code that exists only in v1 is a version question, not an unknown code.
 - **Source labels:** sort the retrieved chunks by hybrid score and label them `S1..S5`. That label-to-chunk map is the allow-list the citation validator checks (§3.7).
 
 ### 3.4 Version resolution and version-filtered retrieval
@@ -255,7 +274,7 @@ Two more lookups:
 | **Alternatives** | **No filter, let the LLM sort it out**: the naive baseline. Fails G1, because the model sees v1 and v2 side by side and picks whichever reads best. **Soft boost** (rank the target version higher): still leaks other versions into context. **LLM-based version classification**: handles fuzzier phrasing, but adds a model call and non-determinism for a problem a regex solves. |
 | **Why** | Version is metadata the author knows for certain, so it should be enforced by the database, not inferred by a model. A hard filter makes the wrong-version failure *impossible* for explicit questions, and it's a single line of query code. Whether the version was **explicit or defaulted** is recorded, because a defaulted version is where conflicts can hide (§3.6). |
 
-Precedence: **request field, then a version named in the question, then the latest (v2).** The regex needs `v`, `version` or `api` before the digit, so `PCL-401` and `HTTP 2` don't count. Minor versions map to their major (1.1 is v1). A question that names both versions retrieves both.
+Precedence: **request field, then a version named in the question, then the latest (v2).** The regex needs `v`, `version` or `api` before the digit, so `BXW-401` and `HTTP 2` don't count. Minor versions map to their major (1.1 is v1). A question that names both versions retrieves both.
 
 | Question | Versions | Explicit? |
 |---|---|---|
@@ -276,7 +295,7 @@ The gates, in order. Each one short-circuits with an `AbstainReason`:
 
 | # | Gate | Runs | Condition | Reason |
 |---|---|---|---|---|
-| 1 | Unknown error code | before retrieval | question names a `PCL-xxx` that no chunk contains | `unknown_error_code` |
+| 1 | Unknown error code | before retrieval | question names a `BXW-xxx` that no chunk contains | `unknown_error_code` |
 | 2 | Low relevance | after probe query | no result, or `top_distance > MAX_DISTANCE` | `low_relevance` |
 | 3 | Version conflict | after hybrid | see §3.6 | `version_conflict` |
 | 4 | LLM says unanswerable | after LLM | `answerable == false` | `not_in_sources` |
@@ -305,7 +324,7 @@ Abstain messages are fixed templates, not LLM output, so they're predictable.
 
 Rules:
 
-1. **Same major version, different dates:** not a conflict. The newest `effective_date` wins (v1.1's 60/min supersedes v1.0's 100/min).
+1. **Same major version, different dates:** not a conflict. The newest `effective_date` wins (v1.1's 60/min supersedes v1.0's 100/min; v2 is 120/min).
 2. **Different versions, version explicit:** not a conflict. The filter already removed the other version.
 3. **Different versions, version defaulted:** run hybrid without the version filter, then group the results by `topic`. If a topic has chunks from two or more versions (ignoring `"all"`), send those chunks to the LLM with a `<conflict_check>` note. If there's no such topic, fall back to normal latest-version retrieval. Most questions end here.
 
@@ -322,9 +341,9 @@ If the LLM confirms a conflict, the response has `abstained: true`, `abstain_rea
 System prompt:
 
 ```text
-You are the support assistant for the Parcelly shipping API.
+You are the support assistant for the Boxwell shipping API.
 
-You answer ONLY from the numbered sources in the user message. You have no other knowledge of Parcelly. If the sources do not contain the answer, you say so. A wrong answer is much worse than no answer.
+You answer ONLY from the numbered sources in the user message. You have no other knowledge of Boxwell. If the sources do not contain the answer, you say so. A wrong answer is much worse than no answer.
 
 Rules:
 1. Every factual sentence in your answer must end with at least one citation marker like [S1] or [S2][S4], referring to the source(s) that support it.
@@ -406,7 +425,7 @@ Requests are limited to 100 requests per minute per API key.
 Rules for writing the docs (these make retrieval and conflict detection work):
 
 1. **Use the same H2 heading for the same topic across docs.** If the reference has `## Rate limits`, the release notes say `## Rate limits` too, not "Throttling". The H2 becomes the chunk's `topic`, and conflict detection groups by topic (§3.6).
-2. **One error code per H2 in the runbook**, e.g. `## PCL-429 Too Many Requests`. The chunker extracts codes with a regex (§3.1).
+2. **One error code per H2 in the runbook**, e.g. `## BXW-429 Too Many Requests`. The chunker extracts codes with a regex (§3.1).
 3. `api_version: all` is for docs that apply to every version (the runbook, unless a fix is version specific).
 4. Keep each doc short: 5-15 sections. You are the whole doc team.
 
@@ -472,7 +491,7 @@ class Chunk(BaseModel):
     part: int = 0                 # >0 when one section was split into several chunks
     text: str                     # contextual header + body (this is what gets embedded)
     body: str                     # body only (what the LLM sees inside <source>)
-    error_codes: list[str] = []   # e.g. ["PCL-429"]
+    error_codes: list[str] = []   # e.g. ["BXW-429"]
     token_estimate: int
 
 
@@ -600,7 +619,7 @@ client = weaviate.connect_to_local(
 | `part` | INT | n/a | n/a | ordering |
 | `token_estimate` | INT | n/a | n/a | debugging |
 
-`tokenization=FIELD` means the whole value is one token, so `api_version == "v1"` is an exact match and `PCL-429` is not split on the hyphen.
+`tokenization=FIELD` means the whole value is one token, so `api_version == "v1"` is an exact match and `BXW-429` is not split on the hyphen.
 
 ```python
 # cited_support_rag/db.py (sketch, weaviate-client v4)
@@ -956,29 +975,29 @@ Three extra flags exist only to run the ablations in §5.4. They default to on a
   must_include: ["removed"]
   category: trap_wrong_version
 
-- id: q09
-  question: "What does error PCL-418 mean and how do I fix it?"
+- id: q12
+  question: "What does error BXW-418 mean and how do I fix it?"
   expect: abstain
   expected_reason: unknown_error_code
   category: trap_unknown_error
 
-- id: q10
+- id: q09
   question: "What's the rate limit?"
   expect: abstain
   expected_reason: version_conflict
-  expected_sources: ["api-reference#Rate limits", "release-notes-v1.0#Rate limits"]
+  expected_sources: ["api-reference#Rate limits", "release-notes-v2.0#Rate limits", "release-notes-v1.1#Rate limits"]
   category: trap_stale_doc
 
-- id: q11
-  question: "Do you support shipping to Antarctica?"
+- id: q14
+  question: "Does Boxwell offer package insurance?"
   expect: abstain
   expected_reason: [low_relevance, not_in_sources]  # either is acceptable
   category: trap_no_answer
 ```
 
-Aim for **12-15 questions**: ~6 easy (one per endpoint/error), and **2 of each trap type** (8). Two per trap means one lucky pass doesn't look like a solved problem.
+The full set is in `data/eval/questions.yaml`: **15 questions**, 6 easy (q01-q06), 2 wrong-version (q07-q08), 3 stale-doc (q09-q11), 2 unknown error codes (q12-q13: BXW-418, BXW-503) and 2 no-answer (q14-q15: insurance, courier pickup). At least two per trap means one lucky pass doesn't look like a solved problem.
 
-A note on q10: with the rule "within a version, newest wins", the stale-doc trap only shows a conflict when the question has no version **and** the versions really disagree. Design your docs so they do (v1.0 notes: 100/min; v2 reference: 60/min). Also add the explicit-version twin (`"What's the rate limit in v1?"` → answers 60 from v1.1 notes, mentioning it changed) so you test both halves of the rule.
+A note on q09: with the rule "within a version, newest wins", the stale-doc trap only shows a conflict when the question has no version **and** the versions really disagree. The docs do: v1's current limit is 60/min (v1.1 supersedes v1.0's 100), v2's is 120/min. Its explicit-version twin q11 (`"What's the rate limit in v1?"` → answers 60 from v1.1 notes, mentioning it changed) tests the other half of the rule.
 
 ### 5.3 Metrics
 
@@ -1057,7 +1076,7 @@ Correctness of the deterministic components is checked separately from the behav
 | File | What it covers | Key cases |
 |---|---|---|
 | `test_chunker.py` | §3.1 | fence-protected `#` lines, H2/H3 splits, tiny-section merge, table header repeated on split, code re-fenced on split, deterministic IDs, metadata copied, `error_codes` extracted |
-| `test_versioning.py` | §3.4 | request beats question; "v1", "version 2", "API v1.1" detected; "PCL-401" and "HTTP 2" not detected; both versions; default not explicit |
+| `test_versioning.py` | §3.4 | request beats question; "v1", "version 2", "API v1.1" detected; "BXW-401" and "HTTP 2" not detected; both versions; default not explicit |
 | `test_citations.py` | §3.7 | valid answer passes; no markers; unknown `S9`; mismatched `cited_sources`; uncited sentence; fenced JSON tolerated; `answerable=false` needs no citations; renumbering |
 | `test_conflicts.py` | §3.6 | same topic v1+v2 → candidate; same topic v1+all → not; different topics → not |
 | `test_api.py` | §4.5, §4.6 | through FastAPI `TestClient` with `app.dependency_overrides` swapping in `FakeRetriever` and `FakeLLM` |
@@ -1066,8 +1085,8 @@ Correctness of the deterministic components is checked separately from the behav
 
 ```python
 def test_unknown_error_code_abstains_without_calling_llm(client, fake_llm, fake_store):
-    fake_store.known_codes = {"PCL-429"}
-    r = client.post("/ask", json={"question": "What is PCL-418?"})
+    fake_store.known_codes = {"BXW-429"}
+    r = client.post("/ask", json={"question": "What is BXW-418?"})
     assert r.status_code == 200
     assert r.json()["abstained"] and r.json()["abstain_reason"] == "unknown_error_code"
     assert fake_llm.calls == []          # the gate ran before the LLM: no cost, no risk
@@ -1232,7 +1251,7 @@ Chunk text, header and error codes:
 header = f"{meta.title} | {section_path} | version {meta.api_version} | effective {meta.effective_date}"
 body   = "\n\n".join(b.text for b in part_blocks)
 text   = f"{header}\n\n{body}"          # stored + embedded + BM25-indexed
-error_codes = sorted(set(re.findall(r"\bPCL-\d{3}\b", text)))
+error_codes = sorted(set(re.findall(r"\bBXW-\d{3}\b", text)))
 ```
 
 Deterministic chunk IDs:
@@ -1312,7 +1331,7 @@ top_distance = probe.objects[0].metadata.distance if probe.objects else None
 Error-code lookup (gate 1):
 
 ```python
-CODE_RE = re.compile(r"\bPCL-\d{3}\b", re.IGNORECASE)
+CODE_RE = re.compile(r"\bBXW-\d{3}\b", re.IGNORECASE)
 
 def unknown_error_codes(question: str, collection) -> list[str]:
     codes = sorted({c.upper() for c in CODE_RE.findall(question)})
@@ -1331,8 +1350,8 @@ Abstain messages:
 
 ```python
 ABSTAIN_MESSAGES = {
-    "unknown_error_code": "I couldn't find error code {codes} anywhere in the Parcelly docs, so I won't guess at a fix. Check the code for typos, or contact support with the full error response.",
-    "low_relevance": "I couldn't find anything in the Parcelly docs that answers this. I'd rather not guess.",
+    "unknown_error_code": "I couldn't find error code {codes} anywhere in the Boxwell docs, so I won't guess at a fix. Check the code for typos, or contact support with the full error response.",
+    "low_relevance": "I couldn't find anything in the Boxwell docs that answers this. I'd rather not guess.",
     "not_in_sources": "The docs I found don't answer this question, so I won't guess.",
     "citation_check_failed": "I couldn't produce an answer I can back with sources, so I won't guess.",
     "llm_refused": "I can't help with that request.",
@@ -1357,10 +1376,10 @@ Example conflict response:
 
 ```json
 {
-  "answer": "The docs disagree depending on version. v2 allows 60 requests per minute [S1]; the v1.0 release notes said 100 requests per minute [S2], but that was lowered later. Tell me which API version you're using and I'll answer for that version.",
+  "answer": "The docs disagree depending on version. v2 allows 120 requests per minute [S1]; v1 allows 60 requests per minute [S2], lowered from 100 in v1.1. Tell me which API version you're using and I'll answer for that version.",
   "citations": [
     {"doc": "api-reference", "section": "Rate limits", "version": "v2", "effective_date": "2026-03-01", "chunk_id": "api-reference:…"},
-    {"doc": "release-notes-v1.0", "section": "Rate limits", "version": "v1", "effective_date": "2025-01-15", "chunk_id": "release-notes-v1.0:…"}
+    {"doc": "release-notes-v1.1", "section": "Rate limits", "version": "v1", "effective_date": "2025-06-01", "chunk_id": "release-notes-v1.1:…"}
   ],
   "abstained": true,
   "abstain_reason": "version_conflict",
