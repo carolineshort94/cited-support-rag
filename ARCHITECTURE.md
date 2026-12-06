@@ -373,7 +373,7 @@ For display, `[S1]` markers are renumbered to `[1]`, `[2]` to match the `citatio
 
 | | |
 |---|---|
-| **Decision** | Gemini (`gemini-2.5-flash`) on the free tier, through the `google-genai` SDK, behind a one-method `LLMClient` interface (`generate(system, user) -> LLMResult`). The same `GEMINI_API_KEY` covers embeddings and generation. A `FakeLLM` stands in for tests. |
+| **Decision** | Gemini (`gemini-3.5-flash-lite`) on the free tier, through the `google-genai` SDK, behind a one-method `LLMClient` interface (`generate(system, user) -> LLMResult`). The same `GEMINI_API_KEY` covers embeddings and generation. A `FakeLLM` stands in for tests. |
 | **Alternatives** | **Claude or OpenAI**: strong at following "only from sources" rules, but paid. Either can be added later as one more class with the same interface. **A framework** (LangChain, LlamaIndex): fast to start, but hides the retrieval and prompt logic this project exists to show. **Native structured outputs**: stronger format guarantees; future work (§6). |
 | **Why** | Free, one vendor and one key for the whole project, and good enough for short grounded answers. The deterministic gates and citation check (§3.5, §3.7) don't depend on which model answers, which is exactly why they're there. |
 
@@ -382,7 +382,7 @@ Free-tier notes:
 - **Rate limits are shared.** Limits apply per Google Cloud project, not per key, and embeddings and generation draw from the same project. Check your current limits in Google AI Studio.
 - **Pace the evals.** The eval runner waits a few seconds between questions (`--delay`, default 4 s), so a 15-question run takes about a minute and stays under the per-minute limit.
 - **429 errors:** the client retries once after a short wait, then fails with a 502 (§4.6).
-- **Model name:** `gemini-2.5-flash` is the default in config. If AI Studio shows a newer free model, change `RAG_LLM_MODEL`; nothing else changes.
+- **Model name:** `gemini-3.5-flash-lite` is the default in config. If AI Studio shows a newer free model, change `RAG_LLM_MODEL`; nothing else changes.
 
 ### 3.9 Failure semantics: fail closed
 
@@ -898,7 +898,7 @@ class Settings(BaseSettings):
 
     # LLM
     llm_provider: Literal["gemini", "fake"] = "gemini"
-    llm_model: str = "gemini-2.5-flash"
+    llm_model: str = "gemini-3.5-flash-lite"
 
     @model_validator(mode="after")
     def check_keys(self):
@@ -919,7 +919,7 @@ Chunking constants (§3.1) stay as module constants in `chunker.py`: they're a p
 ```dotenv
 GEMINI_API_KEY=          # free key from Google AI Studio: embeddings + generation
 RAG_LLM_PROVIDER=gemini
-RAG_LLM_MODEL=gemini-2.5-flash
+RAG_LLM_MODEL=gemini-3.5-flash-lite
 RAG_TOP_K=5
 RAG_HYBRID_ALPHA=0.5
 RAG_MAX_DISTANCE=0.55

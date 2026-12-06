@@ -23,4 +23,4 @@ class Settings(BaseSettings):
     hybrid_alpha: float = Field(0.5, ge=0.0, le=1.0)
     max_distance: float = Field(0.55, gt=0.0, lt=2.0)   # calibrate with run_evals --calibrate
 
-    llm_model: str = "gemini-2.5-flash"
+    llm_model: str = "gemini-3.5-flash-lite"
