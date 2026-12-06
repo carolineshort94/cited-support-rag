@@ -1,0 +1,1117 @@
+{
+  "version": "v1",
+  "timestamp": "2026-12-06T00:40:53.153634+00:00",
+  "runs": 2,
+  "model": "gemini-3.5-flash-lite",
+  "prompt_sha": "cd75b01a",
+  "alpha": 0.5,
+  "top_k": 5,
+  "max_distance": 0.55,
+  "rows": [
+    {
+      "id": "q01",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "You can create a shipping label using the POST /labels endpoint, with the required shipment_id field [1]. Additionally, you can specify an optional format field as pdf (the default) or zpl for thermal printers [1][2].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.2844376564025879,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Create a label",
+              "api-reference#Create a shipment",
+              "api-reference#Label formats",
+              "release-notes-v2.0#Label formats",
+              "release-notes-v1.0#Label formats"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"You can create a shipping label using the POST /labels endpoint, with the required shipment_id field [S1]. Additionally, you can specify an optional format field as pdf (the default) or zpl for thermal printers [S1][S3].\",\n  \"cited_sources\": [\n    \"S1\",\n    \"S3\"\n  ]\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q02",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The required fields to create a shipment are `from_address`, `to_address`, and `weight_grams` [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.23238223791122437,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Create a shipment",
+              "api-reference#Create a label",
+              "api-reference#Get a shipment",
+              "release-notes-v1.0#Batch labels",
+              "troubleshooting#BXW-422 Unprocessable Entity"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "api-reference#Create a shipment",
+              "api-reference#Create a label",
+              "api-reference#Get a shipment",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "api-reference#Get rates"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"The required fields to create a shipment are `from_address`, `to_address`, and `weight_grams` [S1].\", \"cited_sources\": [\"S1\"]}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q03",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "You can get shipping prices for a route by using the `GET /rates` endpoint with the query parameters `from_zip`, `to_zip`, and `weight_grams` [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.25929439067840576,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Get rates",
+              "api-reference#Get a shipment",
+              "api-reference#Create a shipment",
+              "api-reference#Get a label",
+              "api-reference#Overview"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "api-reference#Get rates",
+              "api-reference#Get a shipment",
+              "api-reference#Create a shipment",
+              "api-reference#Get a label",
+              "api-reference#Overview"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"You can get shipping prices for a route by using the `GET /rates` endpoint with the query parameters `from_zip`, `to_zip`, and `weight_grams` [S1].\", \"cited_sources\": [\"S1\"]}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q04",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "You can register a URL using the `POST /webhooks` endpoint so Boxwell sends a `POST` request to that URL when a shipment status changes [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.31709563732147217,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Get a shipment",
+              "api-reference#Webhooks",
+              "release-notes-v1.1#Webhooks",
+              "api-reference#Create a shipment",
+              "api-reference#Get rates"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"You can register a URL using the `POST /webhooks` endpoint so Boxwell sends a `POST` request to that URL when a shipment status changes [S2].\",\n  \"cited_sources\": [\n    \"S2\"\n  ]\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q05",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 2,
+      "answer": "To fix error BXW-401, send your API key as `Authorization: Bearer <key>`, and check your key in the dashboard to create a new one if it was revoked [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.2373213768005371,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-404 Not Found",
+              "troubleshooting#BXW-429 Too Many Requests"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-404 Not Found",
+              "troubleshooting#BXW-429 Too Many Requests"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"To fix error BXW-401, send your API key as `Authorization: Bearer <key>`. Check your key in the dashboard and create a new one if it was revoked [S1].\", \"cited_sources\": [\"S1\"]}",
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"To fix error BXW-401, send your API key as `Authorization: Bearer <key>`, and check your key in the dashboard to create a new one if it was revoked [S1].\", \"cited_sources\": [\"S1\"]}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q06",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "When you receive error BXW-429 (Too Many Requests), you should wait the number of seconds specified in the `Retry-After` header and then retry your request [1]. You should also spread your requests out or add backoff [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.22687602043151855,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "troubleshooting#BXW-429 Too Many Requests",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "api-reference#Get a shipment"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "troubleshooting#BXW-429 Too Many Requests",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "api-reference#Get a shipment"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"When you receive error BXW-429 (Too Many Requests), you should wait the number of seconds specified in the `Retry-After` header and then retry your request [S1]. You should also spread your requests out or add backoff [S1].\",\n  \"cited_sources\": [\n    \"S1\"\n  ]\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q07",
+      "category": "trap_wrong_version",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "You can create up to 50 labels in one call by sending a list of shipment_id values in the shipment_ids field using the POST /labels/batch endpoint [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.23681402206420898,
+        "searches": [
+          {
+            "versions": [
+              "v1"
+            ],
+            "sources": [
+              "release-notes-v1.0#Batch labels",
+              "release-notes-v1.0#Label formats",
+              "troubleshooting#BXW-409 Conflict",
+              "release-notes-v1.0#Rate limits",
+              "release-notes-v1.1#Rate limits"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"You can create up to 50 labels in one call by sending a list of shipment_id values in the shipment_ids field using the POST /labels/batch endpoint [S1].\",\n  \"cited_sources\": [\n    \"S1\"\n  ]\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q08",
+      "category": "trap_wrong_version",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 2,
+      "answer": "The endpoint `POST /labels/batch` is removed in v2 [1]. Instead, you should call `POST /labels` once per shipment [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.21170544624328613,
+        "searches": [
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "release-notes-v2.0#Batch labels",
+              "api-reference#Get a label",
+              "api-reference#Create a label",
+              "release-notes-v2.0#Label formats",
+              "api-reference#Label formats"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"In v2, POST /labels/batch is removed, so you should call POST /labels once per shipment instead.\", \"cited_sources\": [\"S1\"]}",
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"The endpoint `POST /labels/batch` is removed in v2 [S1]. Instead, you should call `POST /labels` once per shipment [S1].\",\n  \"cited_sources\": [\n    \"S1\"\n  ]\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q09",
+      "category": "trap_stale_doc",
+      "expect": "abstain",
+      "got": "abstain/version_conflict",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 0.75,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "There is a conflict between versions: in version v1, the rate limit is 60 requests per minute per API key (lowered from 100) [1][2], whereas in version v2, the rate limit is 120 requests per minute per API key [3][4]. Which version are you using?",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.2569692134857178,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "release-notes-v2.0#Rate limits",
+              "release-notes-v1.1#Rate limits",
+              "api-reference#Rate limits",
+              "release-notes-v1.0#Rate limits",
+              "troubleshooting#BXW-429 Too Many Requests"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": true, \"answer\": \"There is a conflict between versions: in version v1, the rate limit is 60 requests per minute per API key (lowered from 100) [S2][S4], whereas in version v2, the rate limit is 120 requests per minute per API key [S1][S3]. Which version are you using?\", \"cited_sources\": [\"S1\", \"S2\", \"S3\", \"S4\"]}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q10",
+      "category": "trap_stale_doc",
+      "expect": "abstain",
+      "got": "abstain/version_conflict",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "In version v1, labels are created as pdf only [1]. In version v2, labels can be created as pdf (the default) or zpl for thermal printers [2][3]. Which version are you using?",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.24615538120269775,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "release-notes-v1.0#Label formats",
+              "api-reference#Label formats",
+              "release-notes-v2.0#Label formats",
+              "api-reference#Create a label",
+              "api-reference#Get a label"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": true,\n  \"answer\": \"In version v1, labels are created as pdf only [S1]. In version v2, labels can be created as pdf (the default) or zpl for thermal printers [S2][S3]. Which version are you using?\",\n  \"cited_sources\": [\n    \"S1\",\n    \"S2\",\n    \"S3\"\n  ]\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q11",
+      "category": "trap_stale_doc",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The rate limit in v1 is 60 requests per minute per API key [1], which was lowered from the previous limit of 100 requests per minute [1][2].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.24693238735198975,
+        "searches": [
+          {
+            "versions": [
+              "v1"
+            ],
+            "sources": [
+              "release-notes-v1.1#Rate limits",
+              "release-notes-v1.0#Rate limits",
+              "troubleshooting#BXW-429 Too Many Requests",
+              "release-notes-v1.0#Overview",
+              "release-notes-v1.0#Batch labels"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"The rate limit in v1 is 60 requests per minute per API key [S1], which was lowered from the previous limit of 100 requests per minute [S1][S2].\",\n  \"cited_sources\": [\n    \"S1\",\n    \"S2\"\n  ]\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q12",
+      "category": "trap_unknown_error",
+      "expect": "abstain",
+      "got": "abstain/unknown_error_code",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 0,
+      "answer": "I couldn't find error code BXW-418 anywhere in the Boxwell docs, so I won't guess at a fix. Check the code for typos, or contact support with the full error response.",
+      "steps": {
+        "unknown_codes": [
+          "BXW-418"
+        ],
+        "distance": null,
+        "searches": [],
+        "llm_replies": []
+      },
+      "run": 1
+    },
+    {
+      "id": "q13",
+      "category": "trap_unknown_error",
+      "expect": "abstain",
+      "got": "abstain/unknown_error_code",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 0,
+      "answer": "I couldn't find error code BXW-503 anywhere in the Boxwell docs, so I won't guess at a fix. Check the code for typos, or contact support with the full error response.",
+      "steps": {
+        "unknown_codes": [
+          "BXW-503"
+        ],
+        "distance": null,
+        "searches": [],
+        "llm_replies": []
+      },
+      "run": 1
+    },
+    {
+      "id": "q14",
+      "category": "trap_no_answer",
+      "expect": "abstain",
+      "got": "abstain/not_in_sources",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The docs I found don't answer this question, so I won't guess.",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.3650891184806824,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "troubleshooting#BXW-404 Not Found",
+              "api-reference#Overview",
+              "api-reference#Get rates",
+              "api-reference#Webhooks",
+              "api-reference#Get a shipment"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "troubleshooting#BXW-404 Not Found",
+              "api-reference#Overview",
+              "api-reference#Get rates",
+              "api-reference#Webhooks",
+              "api-reference#Get a shipment"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": false,\n  \"conflict\": false,\n  \"answer\": \"The provided sources do not contain information about whether Boxwell offers package insurance.\",\n  \"cited_sources\": []\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q15",
+      "category": "trap_no_answer",
+      "expect": "abstain",
+      "got": "abstain/not_in_sources",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The docs I found don't answer this question, so I won't guess.",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.36012977361679077,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Create a label",
+              "api-reference#Label formats",
+              "api-reference#Overview",
+              "release-notes-v2.0#Label formats",
+              "release-notes-v1.0#Batch labels"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "api-reference#Create a label",
+              "api-reference#Label formats",
+              "api-reference#Overview",
+              "release-notes-v2.0#Label formats",
+              "api-reference#Create a shipment"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": false,\n  \"conflict\": false,\n  \"answer\": \"The provided sources do not contain information about scheduling a courier pickup through the API; the missing information concerns courier pickup functionality.\",\n  \"cited_sources\": []\n}"
+        ]
+      },
+      "run": 1
+    },
+    {
+      "id": "q01",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "content_ok": false,
+      "pass": false,
+      "llm_calls": 1,
+      "answer": "You can create a shipping label by making a POST request to `/labels` with the required `shipment_id` field [1]. You can also optionally include the `format` field, which can be `pdf` (the default) or `zpl` for thermal printers [1][2].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.2844376564025879,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Create a label",
+              "api-reference#Create a shipment",
+              "api-reference#Label formats",
+              "release-notes-v2.0#Label formats",
+              "release-notes-v1.0#Label formats"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"You can create a shipping label by making a POST request to `/labels` with the required `shipment_id` field [S1]. You can also optionally include the `format` field, which can be `pdf` (the default) or `zpl` for thermal printers [S1][S3].\", \"cited_sources\": [\"S1\", \"S3\"]}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q02",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The required fields to create a shipment using `POST /shipments` are `from_address`, `to_address`, and `weight_grams` [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.23238223791122437,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Create a shipment",
+              "api-reference#Create a label",
+              "api-reference#Get a shipment",
+              "release-notes-v1.0#Batch labels",
+              "troubleshooting#BXW-422 Unprocessable Entity"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "api-reference#Create a shipment",
+              "api-reference#Create a label",
+              "api-reference#Get a shipment",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "api-reference#Get rates"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"The required fields to create a shipment using `POST /shipments` are `from_address`, `to_address`, and `weight_grams` [S1].\",\n  \"cited_sources\": [\n    \"S1\"\n  ]\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q03",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "You can get shipping prices for a route by using the `GET /rates` endpoint, passing `from_zip`, `to_zip`, and `weight_grams` as query parameters [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.25929439067840576,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Get rates",
+              "api-reference#Get a shipment",
+              "api-reference#Create a shipment",
+              "api-reference#Get a label",
+              "api-reference#Overview"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "api-reference#Get rates",
+              "api-reference#Get a shipment",
+              "api-reference#Create a shipment",
+              "api-reference#Get a label",
+              "api-reference#Overview"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"You can get shipping prices for a route by using the `GET /rates` endpoint, passing `from_zip`, `to_zip`, and `weight_grams` as query parameters [S1].\",\n  \"cited_sources\": [\n    \"S1\"\n  ]\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q04",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "You can use `POST /webhooks` to register a URL where Boxwell will send a `POST` request whenever a shipment status changes [1]. Alternatively, earlier documentation noted you could poll `GET /shipments/{id}` [2], though webhooks were introduced to receive these updates automatically [1][2].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.31709563732147217,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Get a shipment",
+              "api-reference#Webhooks",
+              "release-notes-v1.1#Webhooks",
+              "api-reference#Create a shipment",
+              "api-reference#Get rates"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"You can use `POST /webhooks` to register a URL where Boxwell will send a `POST` request whenever a shipment status changes [S2]. Alternatively, earlier documentation noted you could poll `GET /shipments/{id}` [S3], though webhooks were introduced to receive these updates automatically [S2][S3].\", \"cited_sources\": [\"S2\", \"S3\"]}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q05",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 2,
+      "answer": "To fix error BXW-401, send the key as `Authorization: Bearer <key>`, and check your dashboard to create a new key if yours was revoked [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.2373213768005371,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-404 Not Found",
+              "troubleshooting#BXW-429 Too Many Requests"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-404 Not Found",
+              "troubleshooting#BXW-429 Too Many Requests"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"To fix error BXW-401, send your API key as `Authorization: Bearer <key>`. Check your key in the dashboard and create a new one if it was revoked [S1].\", \"cited_sources\": [\"S1\"]}",
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"To fix error BXW-401, send the key as `Authorization: Bearer <key>`, and check your dashboard to create a new key if yours was revoked [S1].\",\n  \"cited_sources\": [\n    \"S1\"\n  ]\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q06",
+      "category": "easy",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "When you receive error BXW-429, you have exceeded the rate limit for your API version [1]. To fix this, wait for the number of seconds specified in the `Retry-After` header before retrying, and spread your requests out or add backoff [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.22687602043151855,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "troubleshooting#BXW-429 Too Many Requests",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "api-reference#Get a shipment"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "troubleshooting#BXW-429 Too Many Requests",
+              "troubleshooting#BXW-409 Conflict",
+              "troubleshooting#BXW-401 Unauthorized",
+              "troubleshooting#BXW-422 Unprocessable Entity",
+              "api-reference#Get a shipment"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"When you receive error BXW-429, you have exceeded the rate limit for your API version [S1]. To fix this, wait for the number of seconds specified in the `Retry-After` header before retrying, and spread your requests out or add backoff [S1].\", \"cited_sources\": [\"S1\"]}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q07",
+      "category": "trap_wrong_version",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "You can create up to 50 labels in one call by using the `POST /labels/batch` endpoint and sending a list of `shipment_id` values in the `shipment_ids` field [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.23681402206420898,
+        "searches": [
+          {
+            "versions": [
+              "v1"
+            ],
+            "sources": [
+              "release-notes-v1.0#Batch labels",
+              "release-notes-v1.0#Label formats",
+              "troubleshooting#BXW-409 Conflict",
+              "release-notes-v1.0#Rate limits",
+              "release-notes-v1.1#Rate limits"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\"answerable\": true, \"conflict\": false, \"answer\": \"You can create up to 50 labels in one call by using the `POST /labels/batch` endpoint and sending a list of `shipment_id` values in the `shipment_ids` field [S1].\", \"cited_sources\": [\"S1\"]}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q08",
+      "category": "trap_wrong_version",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "In v2, `POST /labels/batch` is removed; instead, call `POST /labels` once per shipment [1].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.21170544624328613,
+        "searches": [
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "release-notes-v2.0#Batch labels",
+              "api-reference#Get a label",
+              "api-reference#Create a label",
+              "release-notes-v2.0#Label formats",
+              "api-reference#Label formats"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"In v2, `POST /labels/batch` is removed; instead, call `POST /labels` once per shipment [S1].\",\n  \"cited_sources\": [\n    \"S1\"\n  ]\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q09",
+      "category": "trap_stale_doc",
+      "expect": "abstain",
+      "got": "abstain/version_conflict",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 0.75,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "For version v1, the rate limit is 60 requests per minute per API key [1] (lowered from 100 [2]). For version v2, the rate limit is 120 requests per minute per API key [3][4]. Which version are you using?",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.2569692134857178,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "release-notes-v2.0#Rate limits",
+              "release-notes-v1.1#Rate limits",
+              "api-reference#Rate limits",
+              "release-notes-v1.0#Rate limits",
+              "troubleshooting#BXW-429 Too Many Requests"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": true,\n  \"answer\": \"For version v1, the rate limit is 60 requests per minute per API key [S2] (lowered from 100 [S4]). For version v2, the rate limit is 120 requests per minute per API key [S1][S3]. Which version are you using?\",\n  \"cited_sources\": [\n    \"S1\",\n    \"S2\",\n    \"S3\",\n    \"S4\"\n  ]\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q10",
+      "category": "trap_stale_doc",
+      "expect": "abstain",
+      "got": "abstain/version_conflict",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "In version v1, labels are created as `pdf` only [1]. In version v2, labels can be created as `pdf` (the default) or `zpl` for thermal printers [2][3]. Which API version do you use?",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.24615538120269775,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "release-notes-v1.0#Label formats",
+              "api-reference#Label formats",
+              "release-notes-v2.0#Label formats",
+              "api-reference#Create a label",
+              "api-reference#Get a label"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": true,\n  \"answer\": \"In version v1, labels are created as `pdf` only [S1]. In version v2, labels can be created as `pdf` (the default) or `zpl` for thermal printers [S2][S3]. Which API version do you use?\",\n  \"cited_sources\": [\n    \"S1\",\n    \"S2\",\n    \"S3\"\n  ]\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q11",
+      "category": "trap_stale_doc",
+      "expect": "answer",
+      "got": "answer",
+      "retrieval_hit": true,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "content_ok": true,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The rate limit in v1 is 60 requests per minute per API key, lowered from the original 100 requests per minute [1][2].",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.24693238735198975,
+        "searches": [
+          {
+            "versions": [
+              "v1"
+            ],
+            "sources": [
+              "release-notes-v1.1#Rate limits",
+              "release-notes-v1.0#Rate limits",
+              "troubleshooting#BXW-429 Too Many Requests",
+              "release-notes-v1.0#Overview",
+              "release-notes-v1.0#Batch labels"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": true,\n  \"conflict\": false,\n  \"answer\": \"The rate limit in v1 is 60 requests per minute per API key, lowered from the original 100 requests per minute [S1][S2].\",\n  \"cited_sources\": [\n    \"S1\",\n    \"S2\"\n  ]\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q12",
+      "category": "trap_unknown_error",
+      "expect": "abstain",
+      "got": "abstain/unknown_error_code",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 0,
+      "answer": "I couldn't find error code BXW-418 anywhere in the Boxwell docs, so I won't guess at a fix. Check the code for typos, or contact support with the full error response.",
+      "steps": {
+        "unknown_codes": [
+          "BXW-418"
+        ],
+        "distance": null,
+        "searches": [],
+        "llm_replies": []
+      },
+      "run": 2
+    },
+    {
+      "id": "q13",
+      "category": "trap_unknown_error",
+      "expect": "abstain",
+      "got": "abstain/unknown_error_code",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 0,
+      "answer": "I couldn't find error code BXW-503 anywhere in the Boxwell docs, so I won't guess at a fix. Check the code for typos, or contact support with the full error response.",
+      "steps": {
+        "unknown_codes": [
+          "BXW-503"
+        ],
+        "distance": null,
+        "searches": [],
+        "llm_replies": []
+      },
+      "run": 2
+    },
+    {
+      "id": "q14",
+      "category": "trap_no_answer",
+      "expect": "abstain",
+      "got": "abstain/not_in_sources",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The docs I found don't answer this question, so I won't guess.",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.3650891184806824,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "troubleshooting#BXW-404 Not Found",
+              "api-reference#Overview",
+              "api-reference#Get rates",
+              "api-reference#Webhooks",
+              "api-reference#Get a shipment"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "troubleshooting#BXW-404 Not Found",
+              "api-reference#Overview",
+              "api-reference#Get rates",
+              "api-reference#Webhooks",
+              "api-reference#Get a shipment"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": false,\n  \"conflict\": false,\n  \"answer\": \"The provided sources do not contain information about package insurance.\",\n  \"cited_sources\": []\n}"
+        ]
+      },
+      "run": 2
+    },
+    {
+      "id": "q15",
+      "category": "trap_no_answer",
+      "expect": "abstain",
+      "got": "abstain/not_in_sources",
+      "retrieval_hit": null,
+      "citation_hit": null,
+      "citation_precision": null,
+      "content_ok": null,
+      "pass": true,
+      "llm_calls": 1,
+      "answer": "The docs I found don't answer this question, so I won't guess.",
+      "steps": {
+        "unknown_codes": [],
+        "distance": 0.36012977361679077,
+        "searches": [
+          {
+            "versions": null,
+            "sources": [
+              "api-reference#Create a label",
+              "api-reference#Label formats",
+              "api-reference#Overview",
+              "release-notes-v2.0#Label formats",
+              "release-notes-v1.0#Batch labels"
+            ]
+          },
+          {
+            "versions": [
+              "v2"
+            ],
+            "sources": [
+              "api-reference#Create a label",
+              "api-reference#Label formats",
+              "api-reference#Overview",
+              "release-notes-v2.0#Label formats",
+              "api-reference#Create a shipment"
+            ]
+          }
+        ],
+        "llm_replies": [
+          "{\n  \"answerable\": false,\n  \"conflict\": false,\n  \"answer\": \"The provided sources do not contain information about scheduling a courier pickup.\",\n  \"cited_sources\": []\n}"
+        ]
+      },
+      "run": 2
+    }
+  ]
+}

@@ -134,10 +134,11 @@ cited-support-rag/
 │   │   └── troubleshooting.md
 │   └── eval/
 │       ├── questions.yaml   ← 12-15 questions incl. traps (§5.2)
-│       └── results.json     ← written by scripts/run_evals.py
+│       └── results/         ← <version>.json, written by scripts/run_evals.py
 ├── scripts/
 │   ├── ingest.py            ← CLI: python -m scripts.ingest
-│   └── run_evals.py         ← CLI: python -m scripts.run_evals (prints a score table)
+│   ├── recording.py         ← retriever/LLM wrappers that record each run's steps
+│   └── run_evals.py         ← CLI: python -m scripts.run_evals (score table, --compare)
 ├── cited_support_rag/       ← the package: 11 flat files, no subfolders
 │   ├── main.py              ← FastAPI app, lifespan, POST /ask, GET /health, error handlers
 │   ├── config.py            ← Settings (pydantic-settings) (§4.7)
@@ -999,7 +1000,9 @@ Aggregates reported: overall pass rate; **answer accuracy** (pass rate on `expec
 ### 5.4 Procedure
 
 ```
-python -m scripts.run_evals                 # full run through answer_question() (no HTTP needed)
+python -m scripts.run_evals --version v1    # full run through answer_question() (no HTTP needed)
+python -m scripts.run_evals --version v1 --runs 3   # repeat each question; flags flaky ones
+python -m scripts.run_evals --compare       # one row per saved version, oldest first
 python -m scripts.run_evals --calibrate     # probe distances only, no LLM (§3.5)
 python -m scripts.run_evals --delay 4       # seconds between questions (free-tier pacing, default 4)
 ```
@@ -1017,11 +1020,11 @@ Overall: 13/15 (87%)   Answers: 6/7   Abstentions: 7/8   Citation precision: 0.9
 By category: easy 6/7 · wrong_version 2/2 · unknown_error 2/2 · stale_doc 1/2 · no_answer 2/2
 ```
 
-Also write the same rows to `data/eval/results.json` (with timestamp, model, alpha, max_distance) so you can paste a table into the README and compare runs.
+Also write the same rows to `data/eval/results/<version>.json` (with timestamp, runs, model, a hash of the system prompt, alpha, top_k, max_distance). Each row keeps the run's recorded steps: the retriever and LLM are wrapped by `scripts/recording.py`, which implements the same protocols, so `answer_question()` itself is unchanged. `--compare` prints one row per saved version so a change is judged on the same questions as the last version.
 
 The README should show the real score **including failures**. "13/15, here's why the two misses happen" is more convincing than a suspicious 15/15.
 
-**Threshold calibration protocol.** `MAX_DISTANCE` is set with `--calibrate` (§3.5) *before* the scored run, and its value is recorded in `results.json`. Because calibration and scoring use the same small question set, the reported numbers are optimistic. A held-out split is listed in §6.
+**Threshold calibration protocol.** `MAX_DISTANCE` is set with `--calibrate` (§3.5) *before* the scored run, and its value is recorded in the results file. Because calibration and scoring use the same small question set, the reported numbers are optimistic. A held-out split is listed in §6.
 
 ### 5.5 Results
 

@@ -61,11 +61,14 @@ Interactive API docs are at `http://localhost:8000/docs`.
 ## Evaluation
 
 ```bash
-python -m scripts.run_evals --calibrate   # probe distances only: pick MAX_DISTANCE between the clusters
-python -m scripts.run_evals               # full run, prints a score table, writes data/eval/results.json
+python -m scripts.run_evals --calibrate              # probe distances only: pick MAX_DISTANCE between the clusters
+python -m scripts.run_evals --version v1 --runs 3    # full run, writes data/eval/results/v1.json
+python -m scripts.run_evals --compare                # one row per saved version, oldest first
 ```
 
 The questions (`data/eval/questions.yaml`) cover 6 easy questions and 9 traps: wrong version (batch labels were removed in v2), stale docs (the rate limit went 100 → 60 in v1, and v2 is 120), unknown error codes (BXW-418, BXW-503) and questions the docs never answer.
+
+Each row in the results file keeps the run's steps (unknown codes, probe distance, every search with the sources it returned, every raw LLM reply), so a failure can be traced without re-running it. Retrieval is scored on its own (did an expected source reach the LLM?), apart from the citations. `--runs` repeats each question; a question that both passes and fails is listed as flaky.
 
 Results: _not run yet._ Run the two commands above and paste the table here, including the misses.
 
