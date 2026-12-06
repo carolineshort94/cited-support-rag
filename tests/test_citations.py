@@ -33,6 +33,11 @@ def test_bad_citations_are_rejected(text, cited, error):
         validate_citations(answer(text, cited), ALLOWED)
 
 
+def test_question_back_to_the_user_needs_no_citation():
+    text = "v1 allows 60 per minute [S1]. v2 allows 120 [S2]. Which version are you using?"
+    assert validate_citations(answer(text, ["S1", "S2"]), ALLOWED)
+
+
 def test_unanswerable_needs_no_citations():
     assert validate_citations(answer("The docs don't cover insurance.", [], answerable=False), ALLOWED) == []
 

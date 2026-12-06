@@ -35,6 +35,8 @@ def validate_citations(ans: LLMAnswer, allowed: dict[str, Chunk]) -> list[Citati
     if set(ans.cited_sources) != set(markers):
         raise CitationError("cited_sources does not match the markers in the answer")
     for sentence in SENTENCE_END_RE.split(ans.answer.strip()):
+        if sentence.endswith("?"):
+            continue   # a question back to the user ("Which version?") is not a claim
         if len(sentence) > MIN_SENTENCE_CHARS and not MARKER_RE.search(sentence):
             raise CitationError(f"uncited sentence: {sentence[:60]!r}")
 
