@@ -70,7 +70,21 @@ The questions (`data/eval/questions.yaml`) cover 6 easy questions and 9 traps: w
 
 Each row in the results file keeps the run's steps (unknown codes, probe distance, every search with the sources it returned, every raw LLM reply), so a failure can be traced without re-running it. Retrieval is scored on its own (did an expected source reach the LLM?), apart from the citations. `--runs` repeats each question; a question that both passes and fails is listed as flaky.
 
-Results: _not run yet._ Run the two commands above and paste the table here, including the misses.
+### Results
+
+`v1` run on 2026-12-06: `gemini-3.5-flash-lite`, `alpha` 0.5, top 5, `MAX_DISTANCE` 0.55, each question asked twice (30 rows).
+
+| Overall | Answers | Abstentions | False-abstain | Retrieval hit | Citation precision |
+|---|---|---|---|---|---|
+| 29/30 | 17/18 | 12/12 | 0/18 | 22/22 | 0.89 |
+
+By category: easy 11/12 · wrong version 4/4 · stale doc 6/6 · unknown error code 4/4 · no answer 4/4.
+
+**The one miss is a grader false negative.** In run 2, q01 answered "make a POST request to `/labels` with the required `shipment_id`", which is correct but doesn't contain the exact substring `POST /labels`. It's flagged as flaky.
+
+**The relevance threshold didn't do the work.** The no-answer traps (q14, q15) had probe distances of about 0.36, against 0.21-0.32 for answerable questions, so both stayed under `MAX_DISTANCE` 0.55. The LLM caught them instead (`not_in_sources`). A threshold of about 0.34 would split this set, but the gap is too narrow to trust from 15 questions.
+
+The questions were written by the same person who wrote the docs, and calibration uses the same set, so these numbers show the mechanisms work. They don't estimate real-world accuracy.
 
 ## Tests
 
